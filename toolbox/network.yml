@@ -1,0 +1,20 @@
+{% set toolbox_domain = toolbox.net_name ~ '.' ~ base_domain %}
+
+{{ toolbox.net_name }}:
+  type: network
+  cidr: {{ toolbox.cidr }}
+  dhcp: true
+  dhcp_start: {{ toolbox.dhcp_start }}
+  dhcp_end: {{ toolbox.dhcp_end }}
+  forward_mode: open
+  fwzone: {{ fw_zone }}
+  domain: {{ toolbox_domain }}
+  localdomain: true
+  forwarders:
+    - domain: {{ base_domain }}
+      address: {{ toolbox.ip }}
+    - domain: {{ toolbox.name }}.{{ toolbox_domain }}
+      address: {{ toolbox.ip }}
+    - domain: 168.192.in-addr.arpa
+      address: {{ toolbox.ip }}
+

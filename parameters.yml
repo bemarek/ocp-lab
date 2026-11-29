@@ -1,0 +1,46 @@
+
+fw_zone: ocp-lab
+base_domain: openshift.local
+pull_secret: ~/sandbox/kcli/ocp-lab/pull-secret.json
+ocp_version: stable
+ocp_tag: 4.21.18
+
+toolbox:
+  name: toolbox
+  net_name: tools
+  cidr: 192.168.15.0/24
+  mask: 255.255.255.0
+  gateway: 192.168.15.1
+  dhcp_start: 192.168.15.50
+  dhcp_end: 192.168.15.150
+  ip: 192.168.15.10
+  reverse_zone: 15.168.192.in-addr.arpa
+  image: rhel9
+  memory: 8192
+  numcpus: 4
+  disk_size: 512
+  pool: ssd
+
+clusters:
+  hub:
+    net_name: hub-net
+    cidr: 192.168.13.0/24
+    gateway: 192.168.13.1
+    dhcp_start: 192.168.13.50
+    dhcp_end: 192.168.13.150
+    reverse_zone: 13.168.192.in-addr.arpa
+    api_ip: 192.168.13.11
+    ingress_ip: 192.168.13.12
+    odf_disksize: 200
+    odf_numcpus: 12
+    odf_memory: 40960
+
+  spoke:
+    net_name: spoke-net
+    cidr: 192.168.11.0/24
+    gateway: 192.168.11.1
+    dhcp_start: 192.168.11.50
+    dhcp_end: 192.168.11.150
+    reverse_zone: 11.168.192.in-addr.arpa
+    api_ip: 192.168.11.11
+    ingress_ip: 192.168.11.12

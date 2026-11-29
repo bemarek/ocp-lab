@@ -1,0 +1,50 @@
+{% set toolbox_domain = toolbox.net_name ~ '.' ~ base_domain %}
+{% set toolbox_fqdn = toolbox.name ~ '.' ~ toolbox_domain %}
+
+{{ toolbox.name }}:
+  type: vm
+  image: {{ toolbox.image }}
+  memory: {{ toolbox.memory }}
+  numcpus: {{ toolbox.numcpus }}
+  rhnregister: true
+  user: {{ secrets.toolbox.user }}
+  disks:
+    - size: {{ toolbox.disk_size }}
+      pool: {{ toolbox.pool }}
+  nets:
+    - name: {{ toolbox.net_name }}
+      ip: {{ toolbox.ip }}
+      mask: {{ toolbox.mask }}
+      gateway: {{ toolbox.gateway }}
+      dns: {{ toolbox.gateway }}
+      reserveip: true
+  files:
+    - path: /etc/dnsmasq.d/ocp-lab.conf
+      origin: files/dnsmasq-ocp.conf
+    - path: /root/pull-secret.json
+      origin: {{ secrets.pull_secret }}
+    - path: /root/image-set-configuration.yaml
+      origin: files/image-set-configuration.yaml
+  cmds:
+    - export HOME=/root USER=root LOGNAME=root
+    - dnf -y install bind-utils dnsmasq firewalld wget podman jq
+    - systemctl enable --now firewalld
+    - sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
+    - setenforce 0
+    - firewall-cmd --add-service=dns --permanent
+    - firewall-cmd --add-port=8443/tcp --permanent
+    - firewall-cmd --reload
+    - sed -i 's/^interface=lo/#interface=lo/; s/^bind-interfaces/#bind-interfaces/' /etc/dnsmasq.conf
+    - dnsmasq --test
+    - systemctl enable --now dnsmasq
+    - echo "{{ toolbox.ip }} {{ toolbox_fqdn }} {{ toolbox.name }}" >> /etc/hosts
+    - wget -O /tmp/oc-mirror.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable-4.21/oc-mirror.tar.gz
+    - tar -xzf /tmp/oc-mirror.tar.gz -C /usr/local/bin oc-mirror
+    - chmod a+x /usr/local/bin/oc-mirror
+    - wget -O /root/mirror-registry.tar.gz https://developers.redhat.com/content-gateway/file/pub/openshift-v4/clients/mirror-registry/1.3.11/mirror-registry.tar.gz
+    - mkdir /root/mirror-registry
+    - tar -xzf /root/mirror-registry.tar.gz -C /root/mirror-registry
+    - /root/mirror-registry/mirror-registry install --initPassword {{ secrets.toolbox.mirror_reg_password }} --ssh-key /root/.ssh/quay_installer
+    - REG="{{ toolbox_fqdn }}:8443"; REG_USER="init"; REG_PASS="{{ secrets.toolbox.mirror_reg_password }}"; jq --arg reg "$REG" --arg auth "$(printf '%s:%s' "$REG_USER" "$REG_PASS" | base64 -w 0)" '.auths[$reg] = {"auth":$auth}' /root/pull-secret.json > /root/pull-secret-4-oc-mirror.json
+    - /usr/local/bin/oc-mirror --v2 --authfile=/root/pull-secret-4-oc-mirror.json --dest-tls-verify=false  --config=/root/image-set-configuration.yaml --workspace=file:///root/mirror-workplace docker://{{ toolbox_fqdn }}:8443
+

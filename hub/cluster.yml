@@ -1,0 +1,104 @@
+{% set c = clusters[cluster_key] %}
+{% set toolbox_domain = toolbox.net_name ~ '.' ~ base_domain %}
+{% set toolbox_fqdn = toolbox.name ~ '.' ~ toolbox_domain %}
+
+{{ cluster_key }}:
+  type: cluster
+  kubetype: openshift
+  domain: {{ base_domain }}
+  network: {{ c.net_name }}
+  api_ip: {{ c.api_ip }}
+  ingress_ip: {{ c.ingress_ip }}
+  pull_secret: {{ secrets.pull_secret }}
+  version: {{ ocp_version }}
+  tag: {{ ocp_tag }}
+  disconnected_url: {{ toolbox_fqdn }}:8443
+  disconnected_user: init
+  disconnected_password: {{ secrets.toolbox.mirror_reg_password }}
+  disconnected_prefix: openshift/release-images
+  hugepages: true
+  pool: ssd
+  ctlplanes: 3
+  ctlplane_numcpus: 8
+  ctlplane_memory: 18432
+  #ctlplane_schedulable: true
+  workers: 6
+  worker_numcpus: 8
+  worker_memory: 18432
+  apps:
+  - local-storage-operator
+  - odf-operator
+
+  # LSO
+#  localstorage_nodes:
+#  - {{ cluster_key }}-worker-0.{{ cluster_key }}.{{ base_domain }}
+#  - {{ cluster_key }}-worker-1.{{ cluster_key }}.{{ base_domain }}
+#  - {{ cluster_key }}-worker-2.{{ cluster_key }}.{{ base_domain }}
+  localstorage_disks:
+  - vdb
+
+  # ODF
+  odf_disksize: {{ c.odf_disksize }}
+  odf_devicesets: 3
+  odf_replicas: 1
+  odf_cephtools: true
+  odf_nodes:
+  - "{{ cluster_key }}-odf-1.{{ base_domain }}"
+  - "{{ cluster_key }}-odf-2.{{ base_domain }}"
+  - "{{ cluster_key }}-odf-3.{{ base_domain }}"
+
+  vmrules:
+  - "{{ cluster_key }}-bootstrap":
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+  - "{{ cluster_key }}-ctlplane-*":
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+  - "{{ cluster_key }}-worker-0":
+      name: "{{ cluster_key }}-infra-0"
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+  - "{{ cluster_key }}-worker-1":
+      name: "{{ cluster_key }}-infra-1"
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+  - "{{ cluster_key }}-worker-2":
+      name: "{{ cluster_key }}-infra-2"
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+  - "{{ cluster_key }}-worker-3":
+      name: "{{ cluster_key }}-odf-1"
+      numcpus: {{ c.odf_numcpus }}
+      memory: {{ c.odf_memory }}
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+        - size: {{ c.odf_disksize }}
+          driver_extra: cache='none' io='native'
+#          pool: default
+  - "{{ cluster_key }}-worker-4":
+      name: "{{ cluster_key }}-odf-2"
+      numcpus: {{ c.odf_numcpus }}
+      memory: {{ c.odf_memory }}
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+        - size: {{ c.odf_disksize }}
+          driver_extra: cache='none' io='native'
+#          pool: default
+  - "{{ cluster_key }}-worker-5":
+      name: "{{ cluster_key }}-odf-3"
+      numcpus: {{ c.odf_numcpus }}
+      memory: {{ c.odf_memory }}
+      disks:
+        - size: 60
+          driver_extra: cache='none' io='native'
+        - size: {{ c.odf_disksize }}
+          driver_extra: cache='none' io='native'
+#          pool: default
+

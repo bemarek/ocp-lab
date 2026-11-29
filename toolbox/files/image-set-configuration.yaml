@@ -1,0 +1,192 @@
+apiVersion: mirror.openshift.io/v2alpha1
+kind: ImageSetConfiguration
+
+mirror:
+  platform:
+    graph: true
+    channels:
+#      - name: stable-4.22
+#        type: ocp
+      - name: stable-4.21
+        type: ocp
+        minVersion: 4.21.18
+        maxVersion: 4.21.18
+
+  operators:
+    - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.21
+      packages:
+        - name: openshift-gitops-operator # dodany operator
+          channels:
+            - name: latest
+        - name: advanced-cluster-management
+          channels:
+            - name: release-2.17
+        - name: multicluster-engine # dodany operator
+          channels:
+            - name: stable-2.17
+        - name: rhacs-operator
+          channels:
+            - name: stable
+        - name: quay-operator
+          channels:
+            - name: stable-3.18
+        - name: servicemeshoperator3
+          channels:
+            - name: stable
+        - name: odf-operator
+          channels:
+            - name: stable-4.21
+        - name: openshift-cert-manager-operator
+          channels:
+            - name: stable-v1
+        - name: openshift-external-secrets-operator
+          channels:
+            - name: stable-v1
+        # Bare-metal HA / Remediation / Fencing
+        - name: node-healthcheck-operator
+          channels:
+            - name: stable
+        - name: self-node-remediation
+          channels:
+            - name: stable
+        - name: fence-agents-remediation
+          channels:
+            - name: stable
+        - name: node-maintenance-operator
+          channels:
+            - name: stable
+        # Agent-based & advanced node management
+        - name: agent-sandbox-operator
+          channels:
+            - name: preview-0.9
+        - name: lifecycle-agent
+          channels:
+            - name: stable
+        - name: local-storage-operator
+          channels:
+            - name: stable
+#    - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.22
+#      packages:
+#        - name: openshift-gitops-operator # dodany operator
+#          channels:
+#            - name: latest
+#        - name: advanced-cluster-management
+#          channels:
+#            - name: release-2.17
+#        - name: multicluster-engine # dodany operator
+#          channels:
+#            - name: stable-2.17
+#        - name: rhacs-operator
+#          channels:
+#            - name: stable
+#        - name: quay-operator
+#          channels:
+#            - name: stable-3.18
+#        - name: servicemeshoperator3
+#          channels:
+#            - name: stable
+#        - name: odf-operator
+#          channels:
+#            - name: stable-4.22
+#        - name: openshift-cert-manager-operator
+#          channels:
+#            - name: stable-v1
+#        - name: openshift-external-secrets-operator
+#          channels:
+#            - name: stable-v1
+#        # Bare-metal HA / Remediation / Fencing
+#        - name: node-healthcheck-operator
+#          channels:
+#            - name: stable
+#        - name: self-node-remediation
+#          channels:
+#            - name: stable
+#        - name: fence-agents-remediation
+#          channels:
+#            - name: stable
+#        - name: node-maintenance-operator
+#          channels:
+#            - name: stable
+#        # Agent-based & advanced node management
+#        - name: agent-sandbox-operator
+#          channels:
+#            - name: preview-0.9
+#        - name: lifecycle-agent
+#          channels:
+#            - name: stable
+#
+    - catalog: registry.redhat.io/redhat/certified-operator-index:v4.21
+      packages:
+        - name: trident-operator
+          channels:
+            - name: stable
+        - name: hspc-operator
+          channels:
+            - name: stable
+        - name: hnas-csi-operator
+          channels:
+            - name: stable
+#    - catalog: registry.redhat.io/redhat/certified-operator-index:v4.22
+#      packages:
+#        - name: trident-operator
+#          channels:
+#            - name: stable
+#        - name: hspc-operator
+#          channels:
+#            - name: stable
+#        - name: hnas-csi-operator
+#          channels:
+#            - name: stable
+
+    - catalog: registry.redhat.io/redhat/community-operator-index:v4.21
+      packages:
+        - name: pcc-operator
+          channels:
+            - name: stable
+        - name: group-sync-operator
+          channels:
+            - name: alpha
+        - name: assisted-service-operator
+          channels:
+            - name: alpha
+#    - catalog: registry.redhat.io/redhat/community-operator-index:v4.22
+#      packages:
+#        - name: pcc-operator
+#          channels:
+#            - name: stable
+#        - name: group-sync-operator
+#          channels:
+#            - name: alpha
+#        - name: assisted-service-operator
+#          channels:
+#            - name: alpha
+
+#  helm:
+#    repositories:
+#      - name: sealed-secrets
+#        url: https://bitnami.github.io/sealed-secrets
+#        charts:
+#          - name: sealed-secrets
+
+  additionalImages:
+    # Bitnami Sealed Secrets Controller Image
+    - name: docker.io/bitnami/sealed-secrets-controller:0.38.4
+    - name: docker.io/bitnami/sealed-secrets-kubeseal:0.38.4
+    - name: registry.hitachivantara.com/hitachicsi-oci-oss/hspc-csi-telemetry-service@sha256:8ad63ea03d89dee48a1b8fe33698b69491438692c5a995f8e73c57e37af7652c
+
+    # Red Hat base/tooling images required for cluster operations
+    - name: registry.redhat.io/ubi9/ubi:latest
+    - name: registry.redhat.io/ubi9/ubi-minimal:latest
+    - name: registry.redhat.io/ubi9/ubi-init:latest
+    - name: registry.redhat.io/openshift4/ose-cli:latest
+    - name: registry.redhat.io/openshift4/ose-tools-rhel9:latest
+    - name: registry.redhat.io/rhel9/support-tools@sha256:0e514d68c0c6fd3eb1a29d41e7a6813822e00ed483920897dbcb7d756d144c2c
+
+    # required by kcli
+    - name: quay.io/karmab/origin-coredns:multi
+    - name: quay.io/karmab/haproxy:multi
+    - name: quay.io/karmab/curl:multi
+    - name: quay.io/karmab/origin-keepalived-ipfailover:multi
+    - name: quay.io/karmab/mdns-publisher:multi
+    - name: quay.io/karmab/kubectl:multi
+

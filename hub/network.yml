@@ -1,0 +1,25 @@
+{% set c = clusters[cluster_key] %}
+{% set cluster_domain = cluster_key ~ '.' ~ base_domain %}
+
+{{ c.net_name }}:
+  type: network
+  cidr: {{ c.cidr }}
+  dhcp: true
+  dhcp_start: {{ c.dhcp_start }}
+  dhcp_end: {{ c.dhcp_end }}
+  forward_mode: open
+  fwzone: {{ fw_zone }}
+  domain: {{ cluster_domain }}
+  localdomain: true
+  forwarders:
+    - domain: {{ base_domain }}
+      address: {{ toolbox.ip }}
+    - domain: api.{{ cluster_domain }}
+      address: {{ toolbox.ip }}
+    - domain: api-int.{{ cluster_domain }}
+      address: {{ toolbox.ip }}
+    - domain: apps.{{ cluster_domain }}
+      address: {{ toolbox.ip }}
+    - domain: 168.192.in-addr.arpa
+      address: {{ toolbox.ip }}
+
