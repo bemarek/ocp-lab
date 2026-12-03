@@ -8,6 +8,7 @@
   numcpus: {{ toolbox.numcpus }}
   rhnregister: true
   user: {{ secrets.toolbox.user }}
+  keys: {{ keys }}
   disks:
     - size: {{ toolbox.disk_size }}
       pool: {{ toolbox.pool }}
@@ -25,6 +26,9 @@
       origin: {{ secrets.pull_secret }}
     - path: /root/image-set-configuration.yaml
       origin: files/image-set-configuration.yaml
+    - path: /usr/local/bin/run-oc-mirror.sh
+      origin: files/run-oc-mirror.sh
+      permissions: '0755'
   cmds:
     - export HOME=/root USER=root LOGNAME=root
     - dnf -y install bind-utils dnsmasq firewalld wget podman jq
@@ -46,5 +50,5 @@
     - tar -xzf /root/mirror-registry.tar.gz -C /root/mirror-registry
     - /root/mirror-registry/mirror-registry install --initPassword {{ secrets.toolbox.mirror_reg_password }} --ssh-key /root/.ssh/quay_installer
     - REG="{{ toolbox_fqdn }}:8443"; REG_USER="init"; REG_PASS="{{ secrets.toolbox.mirror_reg_password }}"; jq --arg reg "$REG" --arg auth "$(printf '%s:%s' "$REG_USER" "$REG_PASS" | base64 -w 0)" '.auths[$reg] = {"auth":$auth}' /root/pull-secret.json > /root/pull-secret-4-oc-mirror.json
-    - /usr/local/bin/oc-mirror --v2 --authfile=/root/pull-secret-4-oc-mirror.json --dest-tls-verify=false  --config=/root/image-set-configuration.yaml --workspace=file:///root/mirror-workplace docker://{{ toolbox_fqdn }}:8443
-
+    - /usr/local/bin/run-oc-mirror.sh {{ toolbox_fqdn }}
+    
