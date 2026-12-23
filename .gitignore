@@ -3,3 +3,4 @@ pull-secret.json
 *.pem
 *.key
 openshift-install
+oc
