@@ -42,7 +42,7 @@
     - dnsmasq --test
     - systemctl enable --now dnsmasq
     - echo "{{ toolbox.ip }} {{ toolbox_fqdn }} {{ toolbox.name }}" >> /etc/hosts
-    - wget -O /tmp/oc-mirror.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable-4.21/oc-mirror.tar.gz
+    - wget -O /tmp/oc-mirror.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{{ ocp_tag }}/oc-mirror.tar.gz
     - tar -xzf /tmp/oc-mirror.tar.gz -C /usr/local/bin oc-mirror
     - chmod a+x /usr/local/bin/oc-mirror
     - wget -O /root/mirror-registry.tar.gz https://developers.redhat.com/content-gateway/file/pub/openshift-v4/clients/mirror-registry/1.3.11/mirror-registry.tar.gz

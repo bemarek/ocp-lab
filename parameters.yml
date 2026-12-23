@@ -3,7 +3,7 @@ fw_zone: ocp-lab
 base_domain: openshift.local
 pull_secret: ~/sandbox/kcli/ocp-lab/pull-secret.json
 ocp_version: stable
-ocp_tag: 4.21.18
+ocp_tag: 4.22.25
 
 toolbox:
   name: toolbox
@@ -31,7 +31,7 @@ clusters:
     reverse_zone: 13.168.192.in-addr.arpa
     api_ip: 192.168.13.11
     ingress_ip: 192.168.13.12
-    odf_disksize: 200
+    odf_disksize: 100
     odf_numcpus: 12
     odf_memory: 40960
 
